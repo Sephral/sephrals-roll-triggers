@@ -75,8 +75,22 @@ function normalizeVisibility(message) {
   return "gm-private";
 }
 
+// The legacy roll mode names, as Foundry 13 stores them, for the message modes of Foundry 14
+const LEGACY_ROLL_MODES = { public: "publicroll", ic: "publicroll", gm: "gmroll", blind: "blindroll", self: "selfroll" };
+
+// The user's chat mode setting in the legacy names: Foundry 14 keeps core.messageMode (reading core.rollMode there logs
+// a deprecation, removal in 16), Foundry 13 core.rollMode.
+function settingRollMode() {
+  const settings = game.settings;
+  if ( settings?.settings?.has?.("core.messageMode") ) {
+    const mode = settings.get("core", "messageMode");
+    return LEGACY_ROLL_MODES[mode] ?? mode;
+  }
+  return settings?.get?.("core", "rollMode");
+}
+
 function getRollMode(message) {
-  return String(message?.rollMode ?? message?.flags?.core?.rollMode ?? game.settings?.get?.("core", "rollMode") ?? "publicroll");
+  return String(message?.rollMode ?? message?.flags?.core?.rollMode ?? settingRollMode() ?? "publicroll");
 }
 
 export function getActorType(actor) {
