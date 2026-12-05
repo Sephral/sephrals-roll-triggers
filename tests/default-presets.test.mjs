@@ -97,3 +97,19 @@ test("the d100 doubles preset accepts dnd5e ability and tool checks through the 
   assert.ok(matchTrigger(doubles, rollFor("skill")));
   assert.equal(matchTrigger(doubles, rollFor("attack")), null);
 });
+
+test("every starter profile and its triggers have names in English and German", async () => {
+  const fs = await import("node:fs");
+  const lang = name => JSON.parse(fs.readFileSync(new URL(`../lang/${name}.json`, import.meta.url), "utf8"));
+  const en = lang("en");
+  const de = lang("de");
+  for ( const profile of getInternalProfiles() ) {
+    for ( const entry of [profile, ...profile.triggers] ) {
+      for ( const field of ["name", ...(entry.description ? ["description"] : [])] ) {
+        const key = `SRT.Preset.${entry.id}.${field}`;
+        assert.equal(en[key], entry[field], key);
+        assert.ok(de[key] && (de[key] !== entry[field] || /^\d/.test(de[key])), `German text for ${key}`);
+      }
+    }
+  }
+});

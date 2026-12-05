@@ -31,6 +31,7 @@ import {
   removeTrigger,
   upsertTrigger
 } from "./trigger-data.js";
+import { renderTip, tipUsed } from "./tips.mjs";
 import { countFeature, markUsed } from "./usage.mjs";
 
 // The trigger manager window (ApplicationV2) and the two settings menu buttons. The data helpers are in
@@ -121,6 +122,7 @@ export function getManagerClass() {
       this.element.dataset.uiTheme = theme;
       this.element.classList.toggle("is-theme-foundry", theme === "foundry");
       this.element.classList.toggle("is-theme-signature", theme !== "foundry");
+      renderTip(this.element.querySelector(".window-content"), MODULE_ID, { app: this });
     }
 
     _attachPartListeners(partId, element, options) {
@@ -140,7 +142,10 @@ export function getManagerClass() {
       if (!trigger) return;
       const saved = await upsertTrigger(trigger);
       countFeature(MODULE_ID, "triggerCreate");
-      if (isCombatTrigger(saved)) countFeature(MODULE_ID, "combatTriggerCreate");
+      if (isCombatTrigger(saved)) {
+        countFeature(MODULE_ID, "combatTriggerCreate");
+        tipUsed(MODULE_ID, "combatTriggerCreate");
+      }
       ui.notifications?.info(format("Notification.TriggerSaved", { name: saved.name }));
       this.render();
     }
@@ -215,6 +220,7 @@ export function getManagerClass() {
 
       await saveTriggerStore([...currentById.values()]);
       countFeature(MODULE_ID, "profileImport");
+      tipUsed(MODULE_ID, "profileImport");
       ui.notifications?.info(format("Notification.ProfileImported", { name: profile.name }));
       this.render();
     }
@@ -269,6 +275,7 @@ export async function openTriggerManager() {
 // The bench names conditions with the same wording as the trigger cards.
 export function openTriggerTestBench() {
   countFeature(MODULE_ID, "testBench");
+  tipUsed(MODULE_ID, "testBench");
   return openTestBench({ describeCondition: describeMatch });
 }
 

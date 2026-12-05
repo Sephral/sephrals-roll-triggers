@@ -1,4 +1,4 @@
-import { addSettingsGear, ensureModuleTranslationsLoaded, getThemePreference, localize, MODULE_ID } from "./settings.js";
+import { addSettingsGear, createSettingsFacade, ensureModuleTranslationsLoaded, getThemePreference, localize, MODULE_ID } from "./settings.js";
 import {
   buildEditorContext,
   buildExtraMatchDescriptor,
@@ -8,6 +8,9 @@ import {
   readTriggerForm,
   validateEditorForm
 } from "./editor-model.js";
+import { buildPreviewView, buildSessionIndex, countRuleMatches, describeSession, renderPreviewHtml, renderPreviewPending } from "./session-preview.js";
+import { tipUsed } from "./tips.mjs";
+import { countFeature } from "./usage.mjs";
 import { COMBAT_EVENT_FIELDS, COMBAT_EXECUTION_MODES } from "./combat-events.js";
 import {
   DEFAULT_EXTRA_MATCH,
@@ -195,7 +198,7 @@ export function getEditorClass() {
       window: { icon: "fa-solid fa-burst", resizable: true, contentClasses: ["standard-form"] },
       position: { width: 760, height: 640 },
       form: { handler: SRTTriggerEditor.#onSubmit, closeOnSubmit: false, submitOnChange: false },
-      actions: { addExtraMatch: SRTTriggerEditor.#onAddExtraMatch, removeExtraMatch: SRTTriggerEditor.#onRemoveExtraMatch, pickFile: SRTTriggerEditor.#onPickFile }
+      actions: { addExtraMatch: SRTTriggerEditor.#onAddExtraMatch, removeExtraMatch: SRTTriggerEditor.#onRemoveExtraMatch, pickFile: SRTTriggerEditor.#onPickFile, previewSession: SRTTriggerEditor.#onPreviewSession }
     };
 
     static PARTS = {
@@ -218,6 +221,12 @@ export function getEditorClass() {
       this.windowTitle = title;
       this.resolveResult = resolve;
       this.submitted = null;
+    }
+
+    // The rolls of the last session, read on the first click of "Check against last session" and kept while the editor is open.
+    getSessionIndex() {
+      this.sessionPromise ??= buildSessionIndex();
+      return this.sessionPromise;
     }
 
     get title() {
@@ -297,6 +306,32 @@ export function getEditorClass() {
       const list = condition?.parentElement;
       condition?.remove();
       renumberExtraMatchConditions(list);
+    }
+
+    // The rule as it stands in the form, counted against the rolls of the last session. Nothing runs, nothing is saved.
+    static async #onPreviewSession() {
+      const slot = this.element.querySelector("[data-srt-preview-result]");
+      if (!slot) return;
+      slot.innerHTML = renderPreviewPending();
+      try {
+        const form = readTriggerForm(this.element);
+        const trigger = buildTriggerFromEditorResult(this.current, { ...form, name: form.name || "-" }, { duplicate: this.duplicate, randomId: () => "preview" });
+        const index = await this.getSessionIndex();
+        const settings = createSettingsFacade();
+        const result = countRuleMatches(trigger, index.events, { respectPrivateRolls: settings.respectPrivateRolls, defaultExecutionMode: settings.defaultExecutionMode });
+        slot.innerHTML = renderPreviewHtml(buildPreviewView(result, index));
+        const note = document.createElement("p");
+        note.className = "srt-preview-block__note";
+        note.textContent = describeSession(index);
+        slot.append(note);
+        if (!this.isSample) {
+          countFeature(MODULE_ID, "previewEditor");
+          tipUsed(MODULE_ID, "previewExamples");
+        }
+      } catch (error) {
+        console.error(`${MODULE_ID} | Session preview failed`, error);
+        slot.innerHTML = "";
+      }
     }
 
     static #onPickFile(event, target) {

@@ -44,6 +44,22 @@ The rules, by group:
 
 The texts of the rules are in English and German. The messages a rule posts use the language you have chosen for the module when you add the rule.
 
+### Try a rule against the last session
+
+Every roll rule in the gallery says how often it would have fired in the last session, for example *Would have fired 4 times last session* or *Would not have fired last session*. *Examples* folds out up to three of those rolls (the newest ones) with who rolled, the roll, its dice and the result.
+
+* **What counts as the last session:** the roll messages in the chat log since the last long pause. A pause of more than six hours between two roll messages ends a session, and at most the newest 300 roll messages are looked at. The line under the search box says how many rolls were checked and from when to when. Cards a rule posted itself are not counted
+* **Nothing runs:** the rolls are read from the chat log and checked with the same matching as a live roll, but no action is executed. Nothing is posted, rolled, changed or saved, and a rule that is switched off or not added yet is checked as well
+* **When it is calculated:** when the gallery opens, in small steps so the window stays usable. The cards show *Counting the rolls of the last session* until the result is there. The result is kept while the gallery stays open, closing and opening it reads the chat log again. Changing a number on a card (for example the total) counts again at once
+* **Once per message:** a rule counts once per roll message, like it fires once per message, unless it is set to fire for every roll of a card
+* **Combat rules:** they react to turns, rounds and effects and cannot be tried against chat rolls. Their cards say so
+* **In the editor:** on the *Match* tab of a roll rule, *Check against last session* counts the rule as it stands in the form right now, with the same examples. The combat state filter cannot be checked for old rolls (it is not known whether a fight was running), the result says so when the rule has one
+* **Sample window:** the sample windows (`api.samples()`) show the previews over a made-up session
+
+## Tips (Did you know?)
+
+The rules window shows a quiet tip line at the top about a feature you have not used yet in this world: the session preview of the gallery, the test bench, chat buttons, exporting rules, combat rules and starter profiles. *Show me* points at the button, *Next tip* moves on, *Hide this tip* drops it for good in this world and *No tips* turns the tips off (the client setting *Show tips (Did you know?)* brings them back). What you have used and hidden is kept in your browser, nothing is sent. A tip about a feature goes away once you have used it. The sample window *Tips (Did you know?)* lists all of them.
+
 ## Settings
 
 * **Enable roll triggers:** turns the triggers on or off for the world
@@ -58,6 +74,7 @@ The texts of the rules are in English and German. The messages a rule posts use 
 * **Maximum actions per chat message:** limits how many actions one message can start. A trigger whose actions would go over the limit is skipped
 * **Run self test:** checks the stored triggers and profiles, runs a test roll through every trigger and checks the manager window. Run it after every update of Foundry or the system. When a newer version than the tested one is installed, the GM gets a notice once. Macros call it as `game.modules.get("sephrals-roll-triggers").api.runSelfTest()`
 * **Save debug file:** saves a file for bug reports, see *Debug file*
+* **Show tips (Did you know?):** a client setting (per browser) that shows or hides the tip line of the rules window, see *Tips*
 
 The gear in the title bar of the manager and the test bench opens these settings.
 
@@ -85,6 +102,7 @@ With the GM’s consent only the active GM’s browser counts, and it sends at m
 * on how many of the last 30 days the module was used
 * how often triggers fire, chat buttons of a trigger are used, triggers are created, copied or edited, profiles are imported, files are imported or exported and the test bench is opened
 * how often the gallery of ready rules is opened and a rule is added from it, how many combat triggers are created and how often a combat event sets one off
+* how often the examples of the session preview are opened in the gallery and how often a rule is checked against the last session in the editor
 * the settings *Manager theme*, *Default execution mode* and *Allow player buttons* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 

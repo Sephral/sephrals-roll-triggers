@@ -14,6 +14,7 @@ import { describeMatch, normalizeMatch, normalizeProfile, normalizeTrigger, pres
 import { ensureModuleTranslationsLoaded, format, getRuntimeOptions, localize, MODULE_ID } from "./settings.js";
 import { TriggerChatCardRenderer } from "./chat-card.js";
 import { blockedForm, closeSample, markSample, openSampleDialog, openSampleHtml, sampleActions, sampleCast, sampleId } from "./samples.mjs";
+import { tipListHtml } from "./tips.mjs";
 
 const ID_PREFIX = "srt-sample-";
 const HERO = "ari";
@@ -216,12 +217,59 @@ function openManager() {
   });
 }
 
+// The roll events of a made-up last session, so the previews of the gallery and of the editor have something to count.
+// Each entry: [who, formula, dice as [faces, value], total, roll type, minutes after the start]. Nothing is read from the chat.
+const SESSION_ROLLS = [
+  ["ari", "1d20 + 5", [[20, 20]], 25, "attack", 4],
+  ["mira", "1d20 + 6", [[20, 13]], 19, "save", 9],
+  ["sela", "1d20 + 7", [[20, 1]], 8, "attack", 15],
+  ["ari", "1d8 + 3", [[8, 8]], 11, "damage", 15],
+  ["tovin", "1d20 + 2", [[20, 6]], 8, "check", 31],
+  ["ari", "1d20 + 5", [[20, 20]], 25, "attack", 47],
+  ["mira", "2d6", [[6, 4], [6, 4]], 8, "damage", 48],
+  ["sela", "1d20 + 7", [[20, 17]], 24, "attack", 52],
+  ["tovin", "1d20", [[20, 3]], 3, "save", 61],
+  ["ari", "1d20 + 5", [[20, 11]], 16, "attack", 75],
+  ["mira", "1d20 + 6", [[20, 18]], 24, "check", 90],
+  ["sela", "1d6 + 4", [[6, 6]], 10, "damage", 92]
+];
+
+/** The made-up session in the form buildSessionIndex returns. */
+export function sampleSessionIndex() {
+  const start = Date.now() - 2 * 24 * 60 * 60 * 1000;
+  const cast = new Map(sampleCast().map((member) => [member.id, member]));
+  const events = SESSION_ROLLS.map(([who, formula, dice, total, rollType, minutes], index) => ({
+    messageId: `sample-roll-${index}`,
+    rollIndex: 0,
+    rollType,
+    successDegree: null,
+    actorName: cast.get(who)?.name ?? who,
+    actorType: "character",
+    user: { isGM: false, name: cast.get(who)?.player ?? "" },
+    userId: `sample-${who}`,
+    visibility: "public",
+    isCombat: false,
+    formula,
+    total,
+    diceResults: dice.map(([faces, value]) => ({ faces, value })),
+    flags: {},
+    rawMessage: { id: `sample-roll-${index}`, timestamp: start + minutes * 60 * 1000 }
+  }));
+  const times = events.map((event) => event.rawMessage.timestamp);
+  return { messageCount: events.length, rollCount: events.length, from: Math.min(...times), to: Math.max(...times), events, capped: false };
+}
+
 // The gallery with some rules marked as added, as a world looks that has taken a few of them.
 function openGallery() {
   return openSampleApp("gallery", (id) => {
     const Gallery = getGalleryClass();
     const Sample = class SRTSampleGallery extends Gallery {
       static DEFAULT_OPTIONS = { actions: sampleActions(Gallery, []) };
+
+      // The previews count the made-up session, not the chat log of this world
+      getSessionIndex() {
+        return Promise.resolve(sampleSessionIndex());
+      }
 
       async _prepareContext(options) {
         const context = await super._prepareContext(options);
@@ -240,8 +288,12 @@ function openEditor(id, trigger, titleKey) {
     const Sample = class SRTSampleEditor extends Editor {
       static DEFAULT_OPTIONS = {
         form: { handler: blockedForm, closeOnSubmit: false, submitOnChange: false },
-        actions: sampleActions(Editor, ["addExtraMatch", "removeExtraMatch"])
+        actions: sampleActions(Editor, ["addExtraMatch", "removeExtraMatch", "previewSession"])
       };
+
+      getSessionIndex() {
+        return Promise.resolve(sampleSessionIndex());
+      }
     };
     return new Sample({ current: trigger, title: localize(titleKey), id: appId });
   });
@@ -443,6 +495,7 @@ export function sampleWindows() {
     entry("editor-actions", "Sample.EditorActions", () => openEditor("editor-actions", triggers().actions, "Dialog.TriggerDuplicateTitle")),
     entry("editor-formula", "Sample.EditorFormula", () => openEditor("editor-formula", triggers().formula, "Dialog.TriggerEditTitle")),
     entry("testbench", "Sample.TestBench", openTestBench),
+    entry("tips", "Sample.Tips", () => openSampleHtml({ moduleId: MODULE_ID, id: "tips", title: localize("Sample.Tips"), body: tipListHtml(MODULE_ID) })),
     entry("confirm-roll", "Sample.ConfirmRoll", confirmRoll),
     entry("confirm-combat", "Sample.ConfirmCombat", confirmCombat),
     entry("delete", "Sample.Delete", deleteQuestion),
@@ -458,4 +511,4 @@ export function sampleWindows() {
   ];
 }
 
-export const __test__ = { RULE_STATES, editorTriggers };
+export const __test__ = { RULE_STATES, editorTriggers, SESSION_ROLLS };

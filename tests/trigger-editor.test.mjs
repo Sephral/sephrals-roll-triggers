@@ -336,6 +336,17 @@ test("the editor context carries every field the form reads, with the same names
   assert.equal(context.actions.length, 3);
   assert.equal(context.actions[0].fields.find((field) => field.field === "volume").value, 50);
   assert.equal(context.filters.rollTypes.summary, en["SRT.RollType.Any"]);
+  // nothing chosen reads as a real label, never a lone dash
+  assert.equal(context.filters.scenes.summary, "All scenes");
+  assert.equal(context.filters.actors.summary, "All actors");
+  assert.equal(context.filters.items.summary, "All items");
+  for (const key of ["EmptyScenes", "EmptyActors", "EmptyItems"]) assert.ok(en[`SRT.Dialog.${key}`] && de[`SRT.Dialog.${key}`] && de[`SRT.Dialog.${key}`] !== "-");
+  const chosen = model.buildEditorContext(data.normalizeTrigger({ id: "t", name: "T", match: { type: "die-max", faces: 20 }, filters: { includeScenes: ["scene-a"] }, actions: [] }));
+  assert.equal(chosen.filters.scenes.summary, "Scene A (scene-a)");
+  // the template hands the same labels to the live update
+  const template = readFileSync(new URL("../templates/editor/filters.html", import.meta.url), "utf8");
+  assert.ok(!template.includes('emptyLabel="-"'));
+  assert.equal([...template.matchAll(/emptyLabel=\(srtT "Dialog\.Empty(Scenes|Actors|Items)"\)/g)].length, 3);
 
   // every field name of the descriptors is read by readTriggerForm
   const asked = new Set();
@@ -396,7 +407,7 @@ test("the editor window has parts, tabs and actions, validates on submit and res
     assert.deepEqual(Editor.TABS.sheet.tabs.map((tab) => tab.id), model.EDITOR_TABS);
     assert.equal(Editor.TABS.sheet.initial, "general");
     assert.equal(Editor.DEFAULT_OPTIONS.tag, "form");
-    assert.deepEqual(Object.keys(Editor.DEFAULT_OPTIONS.actions).sort(), ["addExtraMatch", "pickFile", "removeExtraMatch"]);
+    assert.deepEqual(Object.keys(Editor.DEFAULT_OPTIONS.actions).sort(), ["addExtraMatch", "pickFile", "previewSession", "removeExtraMatch"]);
     for (const part of Object.values(Editor.PARTS)) {
       const path = part.template.replace(/^modules\/sephrals-roll-triggers\//, "");
       assert.ok(readFileSync(new URL(`../${path}`, import.meta.url), "utf8").length > 0, path);

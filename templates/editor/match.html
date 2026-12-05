@@ -20,6 +20,15 @@
         </button>
       </div>
     </div>
+    <div class="srt-preview-block" data-srt-session-preview>
+      <div class="srt-preview-block__toolbar">
+        <button type="button" class="srt-inline-action" data-action="previewSession" title="{{srtT 'Preview.CheckHint'}}">
+          <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+          <span class="srt-inline-action__label">{{srtT "Preview.Check"}}</span>
+        </button>
+      </div>
+      <div data-srt-preview-result aria-live="polite"></div>
+    </div>
   </div>
   <div data-srt-kind-section="combat">
     <p class="srt-editor-note">{{srtT "Dialog.CombatNote"}}</p>

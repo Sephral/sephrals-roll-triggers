@@ -22,6 +22,7 @@ import {
 } from "./actions.js";
 import { FILTER_VISIBILITY_CHOICES, ROLL_TYPE_CHOICES } from "./choices.js";
 import { COMBAT_EVENT_FIELDS, COMBAT_EVENT_LABEL_KEYS, isCombatTrigger, normalizeCombatConfig, getCombatExecutionMode } from "./combat-events.js";
+import { tipUsed } from "./tips.mjs";
 import { countFeature } from "./usage.mjs";
 
 // Everything about the data of a trigger that needs no window: normalizing, describing, merging imports and the
@@ -813,6 +814,7 @@ export function exportTriggers() {
   const filename = format("Export.FileName", { worldId: game.world?.id ?? "world" });
   foundry.utils.saveDataToFile(JSON.stringify(payload, null, 2), "application/json", filename);
   countFeature(MODULE_ID, "fileExport");
+  tipUsed(MODULE_ID, "fileExport");
 }
 
 export function exportProfiles() {
@@ -820,6 +822,7 @@ export function exportProfiles() {
   const filename = format("Export.ProfileFileName", { worldId: game.world?.id ?? "world" });
   foundry.utils.saveDataToFile(JSON.stringify(payload, null, 2), "application/json", filename);
   countFeature(MODULE_ID, "fileExport");
+  tipUsed(MODULE_ID, "fileExport");
 }
 
 export async function importTriggersFromFile(file) {
@@ -854,9 +857,19 @@ export async function importProfilesFromFile(file) {
   return result;
 }
 
+// The included starter profiles keep English texts in their stored data: they are shown and imported in the language
+// of Foundry through the keys SRT.Preset.<id>.name and .description. Imported or edited data keeps its own words.
+export function presetText(id, field, fallback) {
+  const key = `SRT.Preset.${id}.${field}`;
+  const i18n = globalThis.game?.i18n;
+  return (id && i18n?.has?.(key)) ? i18n.localize(key) : fallback;
+}
+
 export function cloneProfileTrigger(profile, trigger) {
+  const internal = profile?.source === "internal-preset";
   return normalizeTrigger({
     ...trigger,
+    ...(internal ? {name: presetText(trigger.id, "name", trigger.name), description: presetText(trigger.id, "description", trigger.description ?? "")} : {}),
     id: `${profile.id}.${trigger.id}`,
     source: `internal-profile:${profile.id}`
   });
@@ -913,8 +926,11 @@ export function getVisibleProfiles(profiles, showInternalPresets = true) {
 }
 
 export function presentProfile(profile) {
+  const internal = profile.source === "internal-preset";
   return {
     ...profile,
+    name: internal ? presetText(profile.id, "name", profile.name) : profile.name,
+    description: internal ? presetText(profile.id, "description", profile.description) : profile.description,
     sourceLabel: profile.source === "internal-preset"
       ? localize("Manager.ProfileSourceInternal")
       : localize("Manager.ProfileSourceImported")

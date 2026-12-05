@@ -2,6 +2,7 @@ import { executeMatch, hydrateDeferredMatch, markDeferredMatchExecuted, storeDef
 import { canUserRunTriggerButtons, TriggerChatCardRenderer } from "./chat-card.js";
 import { allowsRepeatedMatches, collectMatches } from "./triggers.js";
 import { localize, MODULE_ID } from "./settings.js";
+import { tipUsed } from "./tips.mjs";
 import { countFeature } from "./usage.mjs";
 
 // createChatMessage fires on every connected client. Only the designated active GM (game.users.activeGM, v13 and v14)
@@ -322,6 +323,7 @@ export class RollTriggerService {
         context.button?.setAttribute?.("disabled", "disabled");
         context.button?.classList?.add?.("is-disabled");
         countFeature(MODULE_ID, "chatButtonRun");
+        tipUsed(MODULE_ID, "chatButtonRun");
       }
 
       return result;

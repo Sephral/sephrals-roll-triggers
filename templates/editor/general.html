@@ -23,7 +23,7 @@
     <label title="{{srtT 'DialogHint.TriggerExecutionMode'}}" aria-label="{{srtT 'DialogHint.TriggerExecutionMode'}}">{{srtT "Dialog.TriggerExecutionMode"}}</label>
     <select name="triggerExecutionMode">{{selectOptions general.executionChoices selected=general.executionMode}}</select>
   </div>
-  <div class="form-group" data-srt-kind-section="roll">
+  <div class="form-group srt-dialog-field--check" data-srt-kind-section="roll">
     <label title="{{srtT 'DialogHint.TriggerOncePerMessage'}}" aria-label="{{srtT 'DialogHint.TriggerOncePerMessage'}}">{{srtT "Dialog.TriggerOncePerMessage"}}</label>
     <div class="form-fields">
       <input type="checkbox" name="triggerOncePerMessage" {{#if general.oncePerMessage}}checked{{/if}}>

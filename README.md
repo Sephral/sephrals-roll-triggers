@@ -15,7 +15,7 @@
 * **React to any special roll:** natural highs and lows, exact values, doubles and triples, totals, thresholds, degrees of success, or combinations of dice.
 * **Make something happen:** post a chat message, roll on a table, run a macro, link a journal entry or send the GM a private note.
 * **Bring the moment to life:** play a sound, show an image, roll an extra die, knock someone prone or hand out inspiration and bennies.
-* **Test before you play:** try any roll on the test bench and see which triggers fire and why, without touching the chat.
+* **Test before you play:** try any roll on the test bench, or see how often a rule would have fired in your last session, without touching the chat.
 * **You stay in charge:** fire automatically, ask the GM first, or show a chat button. Roll Triggers never changes or rerolls a result.
 * **Only when it fits:** limit a trigger to a roll type, an actor, an item, a scene, combat or the player who rolled.
 * **Share your house rules:** export triggers and profiles and import them in another world.

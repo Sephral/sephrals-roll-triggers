@@ -502,9 +502,26 @@
 
 .srt-trigger-dialog .form-group {
   display: flex;
+  flex-wrap: nowrap; /* the core form-group wraps, which put the field under its label */
   align-items: center;
   gap: 0.78rem;
   margin: 0;
+}
+
+/* A switch: the checkbox stands in front of its text, in one row */
+.srt-trigger-dialog .form-group.srt-dialog-field--check {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.srt-trigger-dialog .form-group.srt-dialog-field--check > label {
+  flex: 1 1 auto;
+}
+
+.srt-trigger-dialog .form-group.srt-dialog-field--check > .form-fields {
+  flex: 0 0 auto;
+  width: auto;
 }
 
 .srt-trigger-dialog .form-group > label,
@@ -620,7 +637,7 @@
   font-weight: 600;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog fieldset {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) fieldset {
   background: rgba(255, 255, 255, 0.03);
   border-color: rgba(255, 255, 255, 0.08);
 }
@@ -632,12 +649,12 @@
   box-shadow: none;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog legend {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) legend {
   color: #e6e1d8;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog label,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .form-group > span.label {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) label,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .form-group > span.label {
   color: #e6e1d8;
 }
 
@@ -671,13 +688,13 @@
   background-image: none;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog input[type="text"],
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog input[type="number"],
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog select,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog textarea,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) input[type="text"],
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) input[type="number"],
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) select,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) textarea,
 .srt-window[data-ui-theme="foundry"] .dialog-buttons button,
 .srt-window[data-ui-theme="foundry"] .dialog-buttons .dialog-button,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .stacked-checkbox {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .stacked-checkbox {
   --button-background-color: rgba(255, 255, 255, 0.06);
   --button-border-color: rgba(255, 255, 255, 0.08);
   --button-text-color: #f5ede4;
@@ -690,26 +707,26 @@
   box-shadow: none;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .form-group > label,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .form-group > span.label {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .form-group > label,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .form-group > span.label {
   color: #f0e8dc;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog select,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog select option,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog select optgroup {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) select,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) select option,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) select optgroup {
   background-color: #17181d;
   color: #f5ede4;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .srt-multiselect-summary {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .srt-multiselect-summary {
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(214, 156, 109, 0.22);
   color: #f5ede4;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog select[multiple] option:checked {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) select[multiple] option:checked {
   background: rgba(182, 95, 58, 0.38);
   color: #fff3e8;
 }
@@ -852,7 +869,7 @@
   color: var(--srt-rose, #8c3e47);
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .srt-inline-action {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .srt-inline-action {
   background: rgba(255, 255, 255, 0.04);
   color: #e6e1d8;
   border-color: rgba(255, 255, 255, 0.08);
@@ -860,14 +877,14 @@
   box-shadow: none;
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .srt-inline-action.is-danger {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .srt-inline-action.is-danger {
   background: rgba(140, 62, 71, 0.16);
   color: #f0c6cc;
   border-color: rgba(140, 62, 71, 0.24);
 }
 
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .srt-inline-action:hover,
-.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog .srt-inline-action:focus {
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .srt-inline-action:hover,
+:is(.srt-window[data-ui-theme="foundry"] .srt-trigger-dialog, .srt-trigger-dialog.srt-window[data-ui-theme="foundry"]) .srt-inline-action:focus {
   border-color: rgba(214, 156, 109, 0.22);
   box-shadow: none;
 }
@@ -898,6 +915,8 @@
   .srt-trigger-dialog__tabs {
     gap: 0.1rem;
     margin-inline: 0;
+    padding-inline: 0;
+  }
 
   .srt-trigger-dialog .form-group {
     display: block;
@@ -908,7 +927,15 @@
     display: block;
     margin-bottom: 0.28rem;
   }
-    padding-inline: 0;
+
+  /* a switch keeps its box in front of the text in a narrow window too */
+  .srt-trigger-dialog .form-group.srt-dialog-field--check {
+    display: flex;
+  }
+
+  .srt-trigger-dialog .form-group.srt-dialog-field--check > label {
+    display: block;
+    margin-bottom: 0;
   }
 
   .srt-trigger-dialog__tab {
@@ -1384,4 +1411,208 @@
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.12);
   color: #e6e1d8;
+}
+
+/* Try a rule against the last session */
+.srt-gallery-preview {
+  margin-top: 0.1rem;
+}
+
+.srt-preview {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.srt-preview__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--srt-ink);
+  font-weight: 600;
+}
+
+.srt-preview.is-muted .srt-preview__line,
+.srt-preview--pending .srt-preview__line {
+  color: var(--srt-muted);
+  font-weight: 500;
+}
+
+.srt-preview__icon {
+  flex: 0 0 auto;
+  width: 1rem;
+  text-align: center;
+  color: var(--srt-accent);
+}
+
+.srt-preview.is-muted .srt-preview__icon,
+.srt-preview--empty .srt-preview__icon,
+.srt-preview--pending .srt-preview__icon {
+  color: var(--srt-muted);
+}
+
+details.srt-preview > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+details.srt-preview > summary::-webkit-details-marker {
+  display: none;
+}
+
+.srt-preview__more {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  color: var(--srt-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+details.srt-preview[open] .srt-preview__more {
+  display: none;
+}
+
+.srt-preview__examples {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.3rem 0 0;
+  padding: 0.35rem 0.5rem;
+  list-style: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--srt-ink) 6%, transparent);
+  color: var(--srt-muted);
+}
+
+.srt-preview__examples strong {
+  color: var(--srt-ink);
+}
+
+.srt-preview__total {
+  color: var(--srt-ink);
+  font-weight: 700;
+}
+
+.srt-preview__time {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.srt-preview__hint {
+  margin: 0.25rem 0 0;
+  color: var(--srt-muted);
+  font-size: 0.74rem;
+}
+
+.srt-session-summary {
+  margin-top: 0.1rem;
+}
+
+.srt-preview-block {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--srt-muted, #6f655d) 30%, transparent);
+}
+
+.srt-preview-block .srt-preview-block__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.srt-preview-block .srt-preview-block__note {
+  margin: 0;
+  color: var(--srt-muted, #6f655d);
+  font-size: 0.78rem;
+}
+
+.srt-app[data-ui-theme="foundry"] .srt-preview__line,
+.srt-app[data-ui-theme="foundry"] .srt-preview__examples strong,
+.srt-app[data-ui-theme="foundry"] .srt-preview__total {
+  color: #e6e1d8;
+}
+
+.srt-app[data-ui-theme="foundry"] .srt-preview.is-muted .srt-preview__line,
+.srt-app[data-ui-theme="foundry"] .srt-preview--pending .srt-preview__line,
+.srt-app[data-ui-theme="foundry"] .srt-preview__examples,
+.srt-app[data-ui-theme="foundry"] .srt-preview__hint {
+  color: #b9b3aa;
+}
+
+/* The editor is no .srt-app, so the result brings its own colors (the button keeps the editor's own look) */
+.srt-preview-block [data-srt-preview-result] {
+  --srt-ink: #1f1a17;
+  --srt-muted: #6f655d;
+  --srt-accent: #b5512d;
+  color: var(--srt-ink);
+}
+
+.srt-window[data-ui-theme="foundry"] .srt-preview-block [data-srt-preview-result] {
+  --srt-ink: #e6e1d8;
+  --srt-muted: #b9b3aa;
+  --srt-accent: #d69c6d;
+}
+
+/* Checkboxes: v14 draws its own checkbox icon in ::before, which made an empty box look filled. Drawn here like the other fields. */
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid #6f655d;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"]::before {
+  content: none;
+  display: none;
+}
+
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"]::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+  opacity: 0;
+}
+
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"]:checked {
+  background: #b5512d;
+  border-color: #b5512d;
+}
+
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"]:checked::after {
+  opacity: 1;
+}
+
+:is(.srt-app, .srt-trigger-dialog) input[type="checkbox"]:focus-visible {
+  outline: 2px solid #b5512d;
+  outline-offset: 2px;
+}
+
+:is(.srt-app[data-ui-theme="foundry"], .srt-window[data-ui-theme="foundry"]) input[type="checkbox"] {
+  border-color: #b9b3aa;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:is(.srt-app[data-ui-theme="foundry"], .srt-window[data-ui-theme="foundry"]) input[type="checkbox"]:checked {
+  background: #d69c6d;
+  border-color: #d69c6d;
+}
+
+:is(.srt-app[data-ui-theme="foundry"], .srt-window[data-ui-theme="foundry"]) input[type="checkbox"]:checked::after {
+  border-color: #1f1a17;
 }

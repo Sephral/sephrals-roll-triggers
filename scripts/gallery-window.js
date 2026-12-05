@@ -1,4 +1,4 @@
-import { addSettingsGear, ensureModuleTranslationsLoaded, format, getThemePreference, localize, MODULE_ID } from "./settings.js";
+import { addSettingsGear, createSettingsFacade, ensureModuleTranslationsLoaded, format, getThemePreference, localize, MODULE_ID } from "./settings.js";
 import {
   buildRuleTrigger,
   getAddedRuleIds,
@@ -11,7 +11,9 @@ import {
   resolveNumber
 } from "./rule-gallery.js";
 import { promptTriggerData } from "./trigger-editor.js";
-import { getAllTriggers, getReferenceSelectChoices, upsertTrigger } from "./trigger-data.js";
+import { buildPreviewView, buildSessionIndex, countRuleMatches, describeSession, renderPreviewHtml } from "./session-preview.js";
+import { getAllTriggers, getReferenceSelectChoices, normalizeTrigger, upsertTrigger } from "./trigger-data.js";
+import { tipUsed } from "./tips.mjs";
 import { countFeature } from "./usage.mjs";
 
 // The window of ready house rules (ApplicationV2). The catalog and the trigger a rule becomes are in rule-gallery.js.
@@ -83,7 +85,10 @@ export async function addRuleToWorld(ruleId, values = {}) {
   const trigger = buildRuleTrigger(rule, values, { id: `gallery-${rule.id}-${foundry.utils.randomID(6)}` });
   const saved = await upsertTrigger(trigger);
   countFeature(MODULE_ID, "galleryAdd");
-  if (isCombatRule(rule)) countFeature(MODULE_ID, "combatTriggerCreate");
+  if (isCombatRule(rule)) {
+    countFeature(MODULE_ID, "combatTriggerCreate");
+    tipUsed(MODULE_ID, "combatTriggerCreate");
+  }
   ui.notifications?.info(format("Gallery.AddedNotice", { name: saved.name }));
   return saved;
 }
@@ -110,6 +115,13 @@ export function getGalleryClass() {
     values = {};
     search = "";
     showAll = false;
+    // The rolls of the last session, read once per opening of the gallery (see session-preview.js).
+    sessionPromise = null;
+
+    getSessionIndex() {
+      this.sessionPromise ??= buildSessionIndex();
+      return this.sessionPromise;
+    }
 
     get title() {
       return localize("Gallery.Title");
@@ -133,6 +145,34 @@ export function getGalleryClass() {
       element.classList.toggle("is-theme-foundry", theme === "foundry");
       element.classList.toggle("is-theme-signature", theme !== "foundry");
       this.#applyFilter();
+      void this.#fillPreviews();
+    }
+
+    // How often each roll rule would have fired last session. Runs after the render, the cards show "being calculated" until then.
+    async #fillPreviews() {
+      let index;
+      try {
+        index = await this.getSessionIndex();
+      } catch (error) {
+        console.error(`${MODULE_ID} | Session preview failed`, error);
+        return;
+      }
+      const root = this.element;
+      if (!root?.isConnected) return;
+      const summary = root.querySelector("[data-srt-session]");
+      if (summary) summary.textContent = describeSession(index);
+      for (const card of root.querySelectorAll(".srt-gallery-card:not([data-srt-combat])")) this.#fillPreview(card, index);
+    }
+
+    #fillPreview(card, index) {
+      const rule = getRule(card.dataset.ruleId);
+      const slot = card.querySelector("[data-srt-preview]");
+      if (!rule || !slot) return;
+      const trigger = normalizeTrigger(buildRuleTrigger(rule, this.readValues(card)));
+      const settings = createSettingsFacade();
+      const result = countRuleMatches(trigger, index.events, { respectPrivateRolls: settings.respectPrivateRolls, defaultExecutionMode: settings.defaultExecutionMode });
+      slot.innerHTML = renderPreviewHtml(buildPreviewView(result, index));
+      slot.dataset.srtPreviewCount = String(result.count);
     }
 
     _attachPartListeners(partId, element, options) {
@@ -145,6 +185,13 @@ export function getGalleryClass() {
         this.showAll = event.currentTarget.checked;
         void this.render();
       });
+      // The fold-out of the examples ("toggle" does not bubble, so it is caught on the way down)
+      element.addEventListener("toggle", (event) => {
+        if (!this.isSample && event.target?.matches?.("details.srt-preview") && event.target.open) {
+          countFeature(MODULE_ID, "previewExamples");
+          tipUsed(MODULE_ID, "previewExamples");
+        }
+      }, true);
       for (const input of element.querySelectorAll("[data-srt-slot]")) {
         input.addEventListener("change", (event) => this.#onSlotChange(event));
         if (input.type === "number") input.addEventListener("input", (event) => this.#onSlotChange(event));
@@ -185,6 +232,8 @@ export function getGalleryClass() {
       const then = card.querySelector("[data-srt-then]");
       if (when) when.textContent = words.when;
       if (then) then.textContent = words.then;
+      // The count follows the numbers, from the rolls already read
+      if (!isCombatRule(rule) && this.sessionPromise) void this.sessionPromise.then((index) => { if (card.isConnected) this.#fillPreview(card, index); });
     }
 
     static async #onAdd(event, target) {
@@ -235,6 +284,8 @@ export async function openRuleGallery() {
     galleryApp = new Gallery({ position });
   }
   countFeature(MODULE_ID, "galleryOpen");
+  // A fresh look at the chat log every time the gallery is opened
+  galleryApp.sessionPromise = null;
   await galleryApp.render({ force: true });
   return galleryApp;
 }

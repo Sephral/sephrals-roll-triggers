@@ -21,6 +21,7 @@ import {
   registerSettings,
   SETTINGS
 } from "./settings.js";
+import { registerTips } from "./tips.mjs";
 import { registerUsage } from "./usage.mjs";
 
 let service = null;
@@ -58,6 +59,14 @@ async function ensureProfileStoreInitialized() {
 
 Hooks.once("init", () => {
   registerHubModule({ moduleId: MODULE_ID, tested: TESTED_VERSIONS });
+  registerTips(MODULE_ID, [
+    { key: "previewExamples", text: "SRT.Tips.galleryPreview", show: () => void openRuleGallery(), highlight: "[data-action='openGallery']" },
+    { key: "testBench", text: "SRT.Tips.testBench", highlight: "[data-action='openTestBench']" },
+    { key: "chatButtonRun", text: "SRT.Tips.chatButtonRun" },
+    { key: "fileExport", text: "SRT.Tips.fileExport", highlight: "[data-action='exportTriggers']" },
+    { key: "combatTriggerCreate", text: "SRT.Tips.combatTriggerCreate", highlight: "[data-action='createTrigger']" },
+    { key: "profileImport", text: "SRT.Tips.profileImport", highlight: "[data-action='importProfile']" }
+  ]);
   registerSettings();
   registerTemplateHelpers();
   registerManagerMenu(getSettingsMenuClass());
@@ -65,7 +74,7 @@ Hooks.once("init", () => {
   registerDebugMenu(MODULE_ID, { name: localize("Debug.Title"), label: localize("Debug.Save"), hint: localize("Debug.Hint") });
   registerDebug(() => service);
   registerUsage(MODULE_ID, {
-    features: ["triggerFired", "chatButtonRun", "triggerCreate", "triggerEdit", "profileImport", "fileImport", "fileExport", "testBench", "galleryOpen", "galleryAdd", "combatTriggerCreate", "combatTriggerFired"],
+    features: ["triggerFired", "chatButtonRun", "triggerCreate", "triggerEdit", "profileImport", "fileImport", "fileExport", "testBench", "galleryOpen", "galleryAdd", "combatTriggerCreate", "combatTriggerFired", "previewExamples", "previewEditor"],
     settings: [SETTINGS.UI_THEME, SETTINGS.DEFAULT_EXECUTION_MODE, SETTINGS.ALLOW_PLAYER_BUTTONS]
   });
 });

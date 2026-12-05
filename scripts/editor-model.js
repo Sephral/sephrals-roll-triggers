@@ -174,9 +174,9 @@ export function buildEditorContext(current, { duplicate = false } = {}) {
       actorTypes: { choices: actorTypeChoices, selected: selectedActorTypes, summary: summary(actorTypeChoices, selectedActorTypes, localize("ActorType.Any")) },
       visibility: { choices: visibilityChoices, selected: selectedVisibility, summary: summary(visibilityChoices, selectedVisibility, localize("Visibility.Any")) },
       combatState: { choices: localizeChoiceMap(COMBAT_STATE_CHOICES), selected: filters.combatState ?? "any" },
-      scenes: { choices: sceneChoices, selected: normalizeCommaList(filters.includeScenes), summary: summary(sceneChoices, filters.includeScenes, "-") },
-      actors: { choices: actorChoices, selected: normalizeCommaList(filters.includeActors), summary: summary(actorChoices, filters.includeActors, "-") },
-      items: { choices: itemChoices, selected: normalizeCommaList(filters.includeItems), summary: summary(itemChoices, filters.includeItems, "-") },
+      scenes: { choices: sceneChoices, selected: normalizeCommaList(filters.includeScenes), summary: summary(sceneChoices, filters.includeScenes, localize("Dialog.EmptyScenes")) },
+      actors: { choices: actorChoices, selected: normalizeCommaList(filters.includeActors), summary: summary(actorChoices, filters.includeActors, localize("Dialog.EmptyActors")) },
+      items: { choices: itemChoices, selected: normalizeCommaList(filters.includeItems), summary: summary(itemChoices, filters.includeItems, localize("Dialog.EmptyItems")) },
       playerOnly: Boolean(filters.playerOnly),
       gmOnly: Boolean(filters.gmOnly)
     },

@@ -11,6 +11,7 @@
       </label>
     </div>
     <p class="srt-scope-summary">{{systemNote}}</p>
+    <p class="srt-scope-summary srt-session-summary" data-srt-session>{{srtT "Preview.Pending"}}</p>
   </section>
 
   <div class="srt-gallery-body" data-srt-gallery-body>
@@ -19,7 +20,7 @@
         <h3 class="srt-gallery-group__title">{{group.label}}</h3>
         <div class="srt-gallery-grid">
           {{#each group.rules as |rule|}}
-            <article class="srt-card srt-gallery-card" data-rule-id="{{rule.id}}" data-srt-search="{{rule.searchText}}">
+            <article class="srt-card srt-gallery-card" data-rule-id="{{rule.id}}" data-srt-search="{{rule.searchText}}"{{#if rule.isCombat}} data-srt-combat{{/if}}>
               <div class="srt-card-header">
                 <div class="srt-card-head srt-gallery-card__head">
                   <i class="fa-solid {{rule.icon}} srt-gallery-card__icon" aria-hidden="true"></i>
@@ -42,6 +43,13 @@
                   {{/if}}
                 </div>
               {{/each}}
+              <div class="srt-gallery-preview" data-srt-preview>
+                {{#if rule.isCombat}}
+                  <div class="srt-preview srt-preview--combat is-muted"><p class="srt-preview__line"><i class="fa-solid fa-circle-info srt-preview__icon" aria-hidden="true"></i><span>{{srtT "Preview.Combat"}}</span></p></div>
+                {{else}}
+                  <div class="srt-preview srt-preview--pending"><p class="srt-preview__line"><i class="fa-solid fa-spinner fa-spin-pulse srt-preview__icon" aria-hidden="true"></i><span>{{srtT "Preview.Pending"}}</span></p></div>
+                {{/if}}
+              </div>
               <div class="srt-card-meta"><span class="srt-card-meta-label">{{srtT "Manager.Execution"}}</span><span class="srt-card-meta-separator">:</span> {{rule.modeLabel}}</div>
               <div class="srt-card-actions">
                 <button type="button" class="srt-inline-action is-primary" data-action="addRule" data-rule-id="{{rule.id}}">

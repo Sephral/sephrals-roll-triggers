@@ -6,16 +6,16 @@
     <label title="{{srtT 'DialogHint.TriggerCombatState'}}" aria-label="{{srtT 'DialogHint.TriggerCombatState'}}">{{srtT "Dialog.TriggerCombatState"}}</label>
     <select name="triggerCombatState">{{selectOptions filters.combatState.choices selected=filters.combatState.selected}}</select>
   </div>
-  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeScenes" size=4 detail="scene" emptyLabel="-" label=(srtT "Dialog.TriggerIncludeScenes") hint=(srtT "DialogHint.TriggerIncludeScenes") data=filters.scenes}}
-  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeActors" size=4 detail="actor" combatField="actors" emptyLabel="-" label=(srtT "Dialog.TriggerIncludeActors") hint=(srtT "DialogHint.TriggerIncludeActors") data=filters.actors}}
-  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeItems" size=4 detail="item" kindSection="roll" emptyLabel="-" label=(srtT "Dialog.TriggerIncludeItems") hint=(srtT "DialogHint.TriggerIncludeItems") data=filters.items}}
-  <div class="form-group" data-srt-kind-section="roll">
+  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeScenes" size=4 detail="scene" emptyLabel=(srtT "Dialog.EmptyScenes") label=(srtT "Dialog.TriggerIncludeScenes") hint=(srtT "DialogHint.TriggerIncludeScenes") data=filters.scenes}}
+  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeActors" size=4 detail="actor" combatField="actors" emptyLabel=(srtT "Dialog.EmptyActors") label=(srtT "Dialog.TriggerIncludeActors") hint=(srtT "DialogHint.TriggerIncludeActors") data=filters.actors}}
+  {{> "modules/sephrals-roll-triggers/templates/editor/multi-select.html" name="triggerIncludeItems" size=4 detail="item" kindSection="roll" emptyLabel=(srtT "Dialog.EmptyItems") label=(srtT "Dialog.TriggerIncludeItems") hint=(srtT "DialogHint.TriggerIncludeItems") data=filters.items}}
+  <div class="form-group srt-dialog-field--check" data-srt-kind-section="roll">
     <label title="{{srtT 'DialogHint.TriggerPlayerOnly'}}" aria-label="{{srtT 'DialogHint.TriggerPlayerOnly'}}">{{srtT "Dialog.TriggerPlayerOnly"}}</label>
     <div class="form-fields">
       <input type="checkbox" name="triggerPlayerOnly" {{#if filters.playerOnly}}checked{{/if}}>
     </div>
   </div>
-  <div class="form-group" data-srt-kind-section="roll">
+  <div class="form-group srt-dialog-field--check" data-srt-kind-section="roll">
     <label title="{{srtT 'DialogHint.TriggerGmOnly'}}" aria-label="{{srtT 'DialogHint.TriggerGmOnly'}}">{{srtT "Dialog.TriggerGmOnly"}}</label>
     <div class="form-fields">
       <input type="checkbox" name="triggerGmOnly" {{#if filters.gmOnly}}checked{{/if}}>
