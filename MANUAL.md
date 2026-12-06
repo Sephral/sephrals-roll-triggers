@@ -87,7 +87,7 @@ When a trigger does not fire as expected, a debug file shows what Roll Triggers 
 
 The file holds the Foundry, system and module versions, the active modules, the settings of the modules, the active triggers, the stored data of the chat messages with their rolls, the roll events read from them, every active trigger checked against each roll (match, the filters that block it, the conditions that fail) and what the chat processing decided when the message came in, for example a skipped message because another GM is the active GM, or a trigger that already fired on this card. Those decisions are only known for messages that came in since the last reload. Macros save one with `game.modules.get("sephrals-roll-triggers").api.saveDebugFile(messageId)`, without a message id for the latest messages.
 
-The file contains chat text and whispers, check it before you share it.
+It starts with a short summary and also lists where the world runs, the errors and warnings of the session from every source and the core and system settings the module depends on. The file contains chat text, whispers and error messages, check it before you share it.
 
 ## Sephral’s Modules
 
