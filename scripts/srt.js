@@ -2,6 +2,7 @@ import { GenericRollAdapter } from "./adapters/generic-adapter.js";
 import { debugTrace, registerDebug } from "./debug.js";
 import { registerDebugMenu, saveDebugFile } from "./debug-file.mjs";
 import { registerHubModule } from "./hub.mjs";
+import { registerTools } from "./menu.mjs";
 import { RollTriggerService } from "./roll-trigger-service.js";
 import { getInternalProfiles } from "./default-presets.js";
 import { CombatTriggerService } from "./combat-service.js";
@@ -59,6 +60,7 @@ async function ensureProfileStoreInitialized() {
 
 Hooks.once("init", () => {
   registerHubModule({ moduleId: MODULE_ID, tested: TESTED_VERSIONS });
+  registerTools(MODULE_ID, { tools: [{ control: `${TRIGGER_MANAGER_CONTROL}.*`, category: "tech", order: 40 }] });
   registerTips(MODULE_ID, [
     { key: "previewExamples", text: "SRT.Tips.galleryPreview", show: () => void openRuleGallery(), highlight: "[data-action='openGallery']" },
     { key: "testBench", text: "SRT.Tips.testBench", highlight: "[data-action='openTestBench']" },
